@@ -117,6 +117,16 @@ jobs:
           cache: maven
           cache-dependency-path: api/pom.xml
 
+      - name: Pull test database image
+        run: |
+          docker version --format 'Docker {{.Server.Version}} (API {{.Server.APIVersion}})'
+          for attempt in 1 2 3; do
+            docker pull postgres:16-alpine && exit 0
+            echo "Pull failed (attempt $attempt), retrying in 15s"
+            sleep 15
+          done
+          exit 1
+
       - name: Build and test
         working-directory: api
         run: mvn -B verify
