@@ -38,5 +38,7 @@ EXPOSE 4201
 # Set default port
 ENV PORT=4201
 
+USER node
+
 # Start the application
 CMD ["node", "dist/french-press-calculator/server/server.mjs"]
