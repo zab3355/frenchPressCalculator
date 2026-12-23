@@ -1,7 +1,7 @@
 <section class="hero panel reveal" appScrollReveal>
   <p class="eyebrow">Espresso Ratio Guide</p>
   <h1>How much yield should you pull?</h1>
-  <form class="calculator-form" (ngSubmit)="onSubmit()">
+  <form class="calculator-form" (submit)="$event.preventDefault(); onSubmit()">
     <label for="espresso-dose">Dose (grams)</label>
     <div class="input-row">
       <input

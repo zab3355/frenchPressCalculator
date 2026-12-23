@@ -8,7 +8,7 @@
   />
   <p class="eyebrow">French Press Ratio Guide</p>
   <h1>How much water should you brew?</h1>
-  <form class="calculator-form" (ngSubmit)="onSubmit()">
+  <form class="calculator-form" (submit)="$event.preventDefault(); onSubmit()">
     <label for="coffee-grams">Coffee grounds (grams)</label>
     <div class="input-row">
       <input
