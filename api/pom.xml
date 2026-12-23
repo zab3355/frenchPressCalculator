@@ -7,7 +7,6 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <!-- SECURITY: 3.3.4 -> 3.3.13 picks up patched Spring Security/Framework/Tomcat (CVE-2024-38819, CVE-2024-38820, CVE-2024-52316, CVE-2025-22235, CVE-2025-24813, ...) -->
     <version>3.3.13</version>
     <relativePath/>
   </parent>
