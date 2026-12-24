@@ -1,75 +1,69 @@
-import { Component, computed, inject, OnInit, Signal, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   EspressoCalculation,
   EspressoCalculatorService,
   EspressoRatioStyle,
 } from '../../core/calculator/espresso-calculator.service';
+import { validatedControl } from '../../core/forms/validated-control';
 import { EventTrackingService } from '../../core/services/event-tracking.service';
-import { ValidationMessageService } from '../../core/services/validation-message.service';
+import { clamp } from '../../core/utils/clamp';
 import { formatDecimal } from '../../core/utils/number-formatter';
 import { PulseOnChangeDirective } from '../../shared/pulse-on-change/pulse-on-change.directive';
 import { ScrollRevealDirective } from '../../shared/scroll-reveal/scroll-reveal.directive';
 
+const INITIAL_DOSE_GRAMS = 18;
+const INITIAL_RATIO: EspressoRatioStyle = 'normale';
+const MAX_YIELD_RATIO = 3;
+
 @Component({
   selector: 'app-espresso',
-  standalone: true,
   imports: [ReactiveFormsModule, ScrollRevealDirective, PulseOnChangeDirective],
   templateUrl: './espresso.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EspressoComponent implements OnInit {
   private readonly calculator = inject(EspressoCalculatorService);
-  private readonly validationService = inject(ValidationMessageService);
   private readonly eventTracking = inject(EventTrackingService);
 
   readonly minDose = 7;
   readonly maxDose = 20;
 
-  readonly doseInput = new FormControl<number | null>(18, {
+  readonly doseInput = new FormControl<number | null>(INITIAL_DOSE_GRAMS, {
     validators: [Validators.required, Validators.min(this.minDose), Validators.max(this.maxDose)],
   });
-  readonly ratioInput = new FormControl<EspressoRatioStyle>('normale', { nonNullable: true });
+  readonly ratioInput = new FormControl<EspressoRatioStyle>(INITIAL_RATIO, { nonNullable: true });
 
-  readonly hasInteracted = signal(false);
+  private readonly dose = validatedControl(this.doseInput, {
+    requiredMessage: 'Add how many grams of coffee you are dosing.',
+    minMessage: `Use at least ${this.minDose}g for a reliable shot.`,
+    maxMessage: `Keep the dose at ${this.maxDose}g or less for a standard basket.`,
+  });
+
+  readonly hasInteracted = this.dose.interacted;
+  readonly shouldShowErrors = this.dose.showErrors;
+  readonly validationMessage = this.dose.message;
+
   readonly calculation = signal<EspressoCalculation | null>(
-    this.calculator.calculate(18, 'normale')
+    this.calculator.calculate(INITIAL_DOSE_GRAMS, INITIAL_RATIO)
   );
 
   readonly displayYield = computed(() => formatDecimal(this.calculation()?.yieldGrams));
-  readonly fillPercent = computed(() => {
-    const yieldGrams = this.calculation()?.yieldGrams ?? 0;
-    const maxYield = this.maxDose * 3;
-    return Math.max(15, Math.min(90, (yieldGrams / maxYield) * 100));
-  });
 
-  /**
-   * FormControl.errors/.invalid/.dirty are plain properties, not signals —
-   * reading them inside computed() registers no dependency. This bridges
-   * the control's (synchronous validators) value into the signal graph so
-   * validationMessage actually recomputes on user input.
-   */
-  private readonly doseInputChanges: Signal<number | null>;
-
-  readonly validationMessage = computed(() => {
-    this.doseInputChanges();
-
-    if (!this.shouldShowErrors()) {
-      return '';
-    }
-
-    return this.validationService.getValidationMessage(this.doseInput.errors, {
-      requiredMessage: 'Add how many grams of coffee you are dosing.',
-      minMessage: `Use at least ${this.minDose}g for a reliable shot.`,
-      maxMessage: `Keep the dose at ${this.maxDose}g or less for a standard basket.`,
-    });
-  });
+  readonly fillPercent = computed(() =>
+    clamp(((this.calculation()?.yieldGrams ?? 0) / (this.maxDose * MAX_YIELD_RATIO)) * 100, 15, 90)
+  );
 
   constructor() {
-    this.doseInputChanges = toSignal(this.doseInput.valueChanges, {
-      initialValue: this.doseInput.value,
-    });
-    this.ratioInput.valueChanges.subscribe(() => this.tryCalculate());
+    this.ratioInput.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.tryCalculate());
   }
 
   ngOnInit(): void {
@@ -77,19 +71,15 @@ export class EspressoComponent implements OnInit {
   }
 
   onSubmit(): void {
-    this.hasInteracted.set(true);
+    this.dose.markInteracted();
     this.tryCalculate();
     this.eventTracking.record('espresso', 'CALCULATE');
   }
 
   setQuickDose(doseGrams: number): void {
     this.doseInput.setValue(doseGrams);
-    this.hasInteracted.set(true);
+    this.dose.markInteracted();
     this.tryCalculate();
-  }
-
-  shouldShowErrors(): boolean {
-    return this.doseInput.invalid && (this.doseInput.dirty || this.hasInteracted());
   }
 
   private tryCalculate(): void {

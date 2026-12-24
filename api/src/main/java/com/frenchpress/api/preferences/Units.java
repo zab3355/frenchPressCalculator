@@ -2,8 +2,10 @@ package com.frenchpress.api.preferences;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.frenchpress.api.common.WireValue;
+import com.frenchpress.api.common.WireValues;
 
-public enum Units {
+public enum Units implements WireValue {
     METRIC("metric"),
     IMPERIAL("imperial");
 
@@ -13,6 +15,7 @@ public enum Units {
         this.wireValue = wireValue;
     }
 
+    @Override
     @JsonValue
     public String getWireValue() {
         return wireValue;
@@ -20,11 +23,6 @@ public enum Units {
 
     @JsonCreator
     public static Units fromWireValue(String value) {
-        for (Units unit : values()) {
-            if (unit.wireValue.equals(value)) {
-                return unit;
-            }
-        }
-        throw new IllegalArgumentException("Unknown units: " + value);
+        return WireValues.parse(Units.class, value, "units");
     }
 }

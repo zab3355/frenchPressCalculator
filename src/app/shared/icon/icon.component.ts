@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type IconName = 'github' | 'linkedin' | 'portfolio';
+export type IconName = 'github' | 'linkedin' | 'portfolio' | 'home';
 
 const ICON_ASSET_PATHS: Record<IconName, string> = {
   github: '/icons/github.svg',
   linkedin: '/icons/linkedin.svg',
   portfolio: '/icons/language.svg',
+  home: '/icons/home.svg',
 };
 
 @Component({
   selector: 'app-icon',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<span
     class="social-icon"

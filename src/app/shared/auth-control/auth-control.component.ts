@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { CurrentUser } from '../../core/auth/current-user.model';
+import { greetingInitial, greetingName } from '../../core/auth/greeting';
 
 @Component({
   selector: 'app-auth-control',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './auth-control.component.html',
   styleUrl: './auth-control.component.scss',
@@ -22,8 +22,11 @@ export class AuthControlComponent {
     this.authService.logout();
   }
 
+  protected greeting(user: CurrentUser): string {
+    return `Hi ${greetingName(user)}`;
+  }
+
   protected initials(user: CurrentUser): string {
-    const source = user.displayName || user.email;
-    return source.charAt(0).toUpperCase();
+    return greetingInitial(user);
   }
 }

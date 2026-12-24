@@ -656,6 +656,42 @@ input[type='number']::-webkit-inner-spin-button {
   outline: none;
 }
 
+.dashboard-save-status {
+  color: var(--ink-700);
+  font-size: 0.85rem;
+  margin: 0.9rem 0 0;
+}
+
+.dashboard-save-status-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Primary action on the dashboard hero: jump to the user's default drink. */
+.dashboard-cta {
+  background: linear-gradient(135deg, var(--brand-600), var(--brand-700));
+  border-radius: 0.8rem;
+  color: #fff;
+  display: inline-block;
+  font-weight: 600;
+  margin-top: 1.1rem;
+  padding: 0.76rem 1.15rem;
+  text-decoration: none;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.dashboard-cta:hover {
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--ink-900) 20%, transparent);
+  transform: translateY(-2px);
+}
+
+.dashboard-cta:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent-2) 65%, transparent);
+  outline-offset: 2px;
+}
+
 /* Nav bar (tabs + auth control) */
 
 .nav-bar {
@@ -743,6 +779,16 @@ input[type='number']::-webkit-inner-spin-button {
 
 .nav-tab-active::after {
   transform: scaleX(1);
+}
+
+/* Icon-only tab (home). Sized to sit on the same baseline as the text tabs, and
+   its glyph inherits the tab's colour so hover/active read the same way. */
+.nav-tab-icon {
+  --icon-size: 1.15rem;
+  --icon-color: currentColor;
+
+  align-items: center;
+  padding-bottom: 0.78rem;
 }
 
 /* Visual panel (shared shell for every drink's animated scene) */

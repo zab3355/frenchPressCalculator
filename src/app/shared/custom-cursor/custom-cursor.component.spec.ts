@@ -33,7 +33,7 @@ describe('CustomCursorComponent', () => {
     const fixture = TestBed.createComponent(CustomCursorComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.enabled).toBe(true);
+    expect(fixture.componentInstance.enabled()).toBe(true);
     expect(document.body.classList.contains('custom-cursor-active')).toBe(true);
 
     const compiled = fixture.nativeElement as HTMLElement;
@@ -50,7 +50,7 @@ describe('CustomCursorComponent', () => {
     const fixture = TestBed.createComponent(CustomCursorComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.enabled).toBe(false);
+    expect(fixture.componentInstance.enabled()).toBe(false);
     expect(document.body.classList.contains('custom-cursor-active')).toBe(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('.custom-cursor-arrow')).toBeNull();
   });
@@ -65,7 +65,7 @@ describe('CustomCursorComponent', () => {
     const fixture = TestBed.createComponent(CustomCursorComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.enabled).toBe(false);
+    expect(fixture.componentInstance.enabled()).toBe(false);
   });
 
   it('moves the cursor elements on mousemove', async () => {

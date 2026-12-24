@@ -2,7 +2,7 @@
   <div class="auth-control auth-control-signed-in">
     <a routerLink="/dashboard" class="auth-control-link">
       <span class="auth-control-avatar" aria-hidden="true">{{ initials(user) }}</span>
-      <span class="auth-control-name">{{ user.displayName || user.email }}</span>
+      <span class="auth-control-name">{{ greeting(user) }}</span>
     </a>
     <button type="button" class="auth-control-signout" (click)="logout()">Sign out</button>
   </div>

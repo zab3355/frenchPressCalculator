@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -38,6 +39,27 @@ class AuthControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/me").with(OAuth2TestSupport.googleUser("sub-1")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email").value("a@example.com"));
+    }
+
+    @Test
+    void meReturnsTheStoredNamePartsSoTheUiCanGreetTheUser() throws Exception {
+        userRepository.save(new User("google", "sub-1", "a@example.com", "Ada Lovelace", "Ada", "Lovelace"));
+
+        mockMvc.perform(get("/api/me").with(OAuth2TestSupport.googleUser("sub-1")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.firstName").value("Ada"))
+            .andExpect(jsonPath("$.lastName").value("Lovelace"))
+            .andExpect(jsonPath("$.displayName").value("Ada Lovelace"));
+    }
+
+    @Test
+    void meReturnsNullNamePartsWhenTheProviderNeverSuppliedThem() throws Exception {
+        userRepository.save(new User("google", "sub-1", "a@example.com", "Ada"));
+
+        mockMvc.perform(get("/api/me").with(OAuth2TestSupport.googleUser("sub-1")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.firstName").value(nullValue()))
+            .andExpect(jsonPath("$.lastName").value(nullValue()));
     }
 
     @Test

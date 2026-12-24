@@ -1,5 +1,5 @@
-<nav class="nav-tabs" role="tablist" aria-label="Drink calculators">
-  @for (tab of tabs; track tab.path; let i = $index) {
+<nav class="nav-tabs" role="tablist" aria-label="Sections">
+  @for (tab of tabs(); track tab.path; let i = $index) {
     <a
       class="nav-tab"
       role="tab"
@@ -9,8 +9,15 @@
       [attr.aria-selected]="rla.isActive"
       [attr.tabindex]="rla.isActive ? 0 : -1"
       (keydown)="onKeydown($event, i)"
+      [attr.aria-label]="tab.icon ? tab.label : null"
+      [attr.title]="tab.icon ? tab.label : null"
+      [class.nav-tab-icon]="tab.icon"
     >
-      <span class="nav-tab-label">{{ tab.label }}</span>
+      @if (tab.icon; as icon) {
+        <app-icon [name]="icon" />
+      } @else {
+        <span class="nav-tab-label">{{ tab.label }}</span>
+      }
     </a>
   }
 </nav>

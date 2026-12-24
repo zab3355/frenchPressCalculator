@@ -1,18 +1,12 @@
 package com.frenchpress.api.event;
 
-import jakarta.persistence.AttributeConverter;
+import com.frenchpress.api.common.WireValueConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class DrinkTypeConverter implements AttributeConverter<DrinkType, String> {
+public class DrinkTypeConverter extends WireValueConverter<DrinkType> {
 
-    @Override
-    public String convertToDatabaseColumn(DrinkType attribute) {
-        return attribute == null ? null : attribute.getWireValue();
-    }
-
-    @Override
-    public DrinkType convertToEntityAttribute(String dbData) {
-        return dbData == null ? null : DrinkType.fromWireValue(dbData);
+    public DrinkTypeConverter() {
+        super(DrinkType.class, "drinkType");
     }
 }

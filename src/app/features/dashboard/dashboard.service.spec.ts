@@ -42,7 +42,7 @@ describe('DashboardService', () => {
 
     const req = httpMock.expectOne('/api/preferences');
     expect(req.request.method).toBe('GET');
-    req.flush({ defaultDrinkType: 'french-press', units: 'metric' });
+    req.flush({ defaultDrinkType: 'french-press', units: 'metric', theme: 'french-press' });
   });
 
   it('updatePreferences() PATCHes /api/preferences with a CSRF header', () => {
@@ -54,6 +54,15 @@ describe('DashboardService', () => {
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ units: 'imperial' });
     expect(req.request.headers.get('X-XSRF-TOKEN')).toBe('test-token');
-    req.flush({ defaultDrinkType: 'french-press', units: 'imperial' });
+    req.flush({ defaultDrinkType: 'french-press', units: 'imperial', theme: 'french-press' });
+  });
+
+  it('updatePreferences() sends the theme when only the theme changes', () => {
+    service.updatePreferences({ theme: 'matcha' }).subscribe();
+
+    const req = httpMock.expectOne('/api/preferences');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ theme: 'matcha' });
+    req.flush({ defaultDrinkType: 'french-press', units: 'metric', theme: 'matcha' });
   });
 });

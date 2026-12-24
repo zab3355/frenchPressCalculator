@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { requirePositive } from './guards';
 
 export type EspressoRatioStyle = 'ristretto' | 'normale' | 'lungo';
 
@@ -24,7 +25,7 @@ const ESPRESSO_PRESETS: Record<EspressoRatioStyle, EspressoPreset> = {
 @Injectable({ providedIn: 'root' })
 export class EspressoCalculatorService {
   calculate(doseGrams: number, ratioStyle: EspressoRatioStyle): EspressoCalculation {
-    const safeDose = this.toSafeDose(doseGrams);
+    const safeDose = requirePositive(doseGrams, 'Dose must be greater than 0 grams.');
     const preset = ESPRESSO_PRESETS[ratioStyle];
 
     return {
@@ -33,13 +34,5 @@ export class EspressoCalculatorService {
       yieldGrams: safeDose * preset.ratio,
       shotTimeRange: preset.shotTimeRange,
     };
-  }
-
-  private toSafeDose(doseGrams: number): number {
-    if (!Number.isFinite(doseGrams) || doseGrams <= 0) {
-      throw new Error('Dose must be greater than 0 grams.');
-    }
-
-    return doseGrams;
   }
 }

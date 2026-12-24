@@ -7,6 +7,7 @@ import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CustomOidcUserService extends OidcUserService {
@@ -22,19 +23,25 @@ public class CustomOidcUserService extends OidcUserService {
         OidcUser oidcUser = super.loadUser(userRequest);
         String provider = userRequest.getClientRegistration().getRegistrationId();
 
-        upsertUser(provider, oidcUser.getSubject(), oidcUser.getEmail(), oidcUser.getFullName());
+        upsertUser(provider, oidcUser.getSubject(), oidcUser.getEmail(),
+            oidcUser.getFullName(), oidcUser.getGivenName(), oidcUser.getFamilyName());
 
         return oidcUser;
     }
 
     /** Package-visible for testing; also the single seam for the upsert logic. */
-    User upsertUser(String provider, String subject, String email, String displayName) {
+    @Transactional
+    User upsertUser(String provider, String subject, String email, String displayName,
+                    String firstName, String lastName) {
         return userRepository.findByOidcProviderAndOidcSubject(provider, subject)
             .map(existing -> {
                 existing.setEmail(email);
                 existing.setDisplayName(displayName);
+                existing.setFirstName(firstName);
+                existing.setLastName(lastName);
                 return userRepository.save(existing);
             })
-            .orElseGet(() -> userRepository.save(new User(provider, subject, email, displayName)));
+            .orElseGet(() -> userRepository.save(
+                new User(provider, subject, email, displayName, firstName, lastName)));
     }
 }

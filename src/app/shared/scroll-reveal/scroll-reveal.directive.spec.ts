@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { ScrollRevealDirective } from './scroll-reveal.directive';
 
 @Component({
-  standalone: true,
   imports: [ScrollRevealDirective],
   template: `<div appScrollReveal class="reveal">content</div>`,
 })

@@ -1,7 +1,16 @@
 <section class="hero panel reveal" appScrollReveal>
-  <p class="eyebrow">Your Activity</p>
-  <h1>Dashboard</h1>
+  <p class="eyebrow">Home</p>
+  @if (greeting(); as greetingText) {
+    <h1 class="dashboard-greeting">{{ greetingText }}</h1>
+  } @else {
+    <h1>Dashboard</h1>
+  }
   <p class="hero-copy">A quick look at what you've been brewing, and how you like it set up.</p>
+  @if (defaultDrink(); as drink) {
+    <a class="dashboard-cta" [routerLink]="'/' + drink">
+      Start brewing — {{ defaultDrinkLabel() }}
+    </a>
+  }
 </section>
 
 <section class="workspace-grid dashboard-grid">
@@ -73,7 +82,37 @@
             <option value="imperial">Imperial</option>
           </select>
         </label>
+        <label>
+          Dashboard theme
+          <select [formControl]="themeControl">
+            <option value="french-press">French Press</option>
+            <option value="espresso">Espresso</option>
+            <option value="matcha">Matcha</option>
+            <option value="cocktails">Cocktails</option>
+          </select>
+        </label>
       </form>
+
+      @if (saveState() !== 'idle') {
+        <p
+          class="dashboard-save-status"
+          [class.dashboard-save-status-error]="saveState() === 'error'"
+          role="status"
+          aria-live="polite"
+        >
+          @switch (saveState()) {
+            @case ('saving') {
+              Saving…
+            }
+            @case ('saved') {
+              Saved
+            }
+            @case ('error') {
+              Couldn't save your preferences — check your connection and try again.
+            }
+          }
+        </p>
+      }
     }
   </article>
 </section>

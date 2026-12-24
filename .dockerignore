@@ -1,0 +1,13 @@
+# Build context hygiene: the image installs its own dependencies (npm ci runs
+# before the source copy), so shipping these only slows the build down.
+node_modules
+dist
+.angular
+coverage
+.git
+.github
+.husky
+.claude
+api/target
+*.log
+.env

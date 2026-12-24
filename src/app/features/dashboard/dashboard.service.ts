@@ -1,25 +1,26 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { DrinkType, EventType, Units } from '../../core/domain/drink';
 import { withCsrfHeader } from '../../core/http/csrf';
+import { Theme } from '../../core/theme/theme.service';
 
 export interface RecentEvent {
-  drinkType: string;
-  eventType: 'VIEW' | 'CALCULATE';
+  drinkType: DrinkType;
+  eventType: EventType;
   createdAt: string;
 }
 
 export interface DrinkTypeCount {
-  drinkType: string;
+  drinkType: DrinkType;
   count: number;
 }
 
-export type DefaultDrinkType = 'french-press' | 'espresso' | 'matcha' | 'cocktails';
-export type Units = 'metric' | 'imperial';
-
 export interface Preferences {
-  defaultDrinkType: DefaultDrinkType;
+  defaultDrinkType: DrinkType;
   units: Units;
+  /** Palette for pages that declare no theme of their own. */
+  theme: Theme;
 }
 
 @Injectable({ providedIn: 'root' })

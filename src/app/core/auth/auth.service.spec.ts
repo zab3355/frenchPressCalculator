@@ -40,9 +40,21 @@ describe('AuthService', () => {
 
     const req = httpMock.expectOne('/api/me');
     expect(req.request.withCredentials).toBe(true);
-    req.flush({ id: 1, email: 'a@example.com', displayName: 'Ada' });
+    req.flush({
+      id: 1,
+      email: 'a@example.com',
+      displayName: 'Ada',
+      firstName: 'Ada',
+      lastName: null,
+    });
 
-    expect(service.currentUser()).toEqual({ id: 1, email: 'a@example.com', displayName: 'Ada' });
+    expect(service.currentUser()).toEqual({
+      id: 1,
+      email: 'a@example.com',
+      displayName: 'Ada',
+      firstName: 'Ada',
+      lastName: null,
+    });
   });
 
   it('sets currentUser to null on init() when GET /api/me returns 401', () => {
@@ -77,7 +89,13 @@ describe('AuthService', () => {
 
   it('logout() posts to /api/auth/logout with the CSRF header, clears currentUser, and navigates to /french-press', () => {
     document.cookie = 'XSRF-TOKEN=test-token';
-    service.currentUser.set({ id: 1, email: 'a@example.com', displayName: 'Ada' });
+    service.currentUser.set({
+      id: 1,
+      email: 'a@example.com',
+      displayName: 'Ada',
+      firstName: 'Ada',
+      lastName: null,
+    });
     const navigateSpy = vi.spyOn(router, 'navigateByUrl');
 
     service.logout();
