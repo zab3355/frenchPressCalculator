@@ -82,4 +82,19 @@ describe('EspressoComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('[data-testid="yield-value"]')?.textContent).toContain('36.00');
   });
+
+  describe('form submission', () => {
+    it('handles submit in-app without a native page reload', () => {
+      const fixture = TestBed.createComponent(EspressoComponent);
+      fixture.detectChanges();
+      const onSubmit = vi.spyOn(fixture.componentInstance, 'onSubmit');
+      const form = (fixture.nativeElement as HTMLElement).querySelector('form.calculator-form')!;
+      const event = new Event('submit', { cancelable: true });
+
+      form.dispatchEvent(event);
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(event.defaultPrevented).toBe(true);
+    });
+  });
 });

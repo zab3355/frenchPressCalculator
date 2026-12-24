@@ -1,7 +1,7 @@
 <section class="hero panel reveal" appScrollReveal>
   <p class="eyebrow">Matcha Ratio Guide</p>
   <h1>How much matcha should you whisk?</h1>
-  <form class="calculator-form" (ngSubmit)="onSubmit()">
+  <form class="calculator-form" (submit)="$event.preventDefault(); onSubmit()">
     <label for="matcha-servings">Servings</label>
     <div class="input-row">
       <input

@@ -127,4 +127,19 @@ describe('CocktailsComponent', () => {
       expect(compiled.querySelector('[role="alert"]')?.textContent).toContain('Access restricted');
     });
   });
+
+  describe('form submission', () => {
+    it('handles submit in-app without a native page reload', () => {
+      const fixture = TestBed.createComponent(CocktailsComponent);
+      fixture.detectChanges();
+      const onSubmit = vi.spyOn(fixture.componentInstance, 'onSubmit');
+      const form = (fixture.nativeElement as HTMLElement).querySelector('form.calculator-form')!;
+      const event = new Event('submit', { cancelable: true });
+
+      form.dispatchEvent(event);
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(event.defaultPrevented).toBe(true);
+    });
+  });
 });

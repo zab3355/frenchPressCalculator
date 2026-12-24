@@ -86,4 +86,19 @@ describe('MatchaComponent', () => {
     expect(compiled.querySelector('[data-testid="powder-value"]')?.textContent).toContain('2.00');
     expect(compiled.querySelector('[data-testid="water-value"]')?.textContent).toContain('60.00');
   });
+
+  describe('form submission', () => {
+    it('handles submit in-app without a native page reload', () => {
+      const fixture = TestBed.createComponent(MatchaComponent);
+      fixture.detectChanges();
+      const onSubmit = vi.spyOn(fixture.componentInstance, 'onSubmit');
+      const form = (fixture.nativeElement as HTMLElement).querySelector('form.calculator-form')!;
+      const event = new Event('submit', { cancelable: true });
+
+      form.dispatchEvent(event);
+
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(event.defaultPrevented).toBe(true);
+    });
+  });
 });
