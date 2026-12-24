@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, EMPTY, of } from 'rxjs';
 import { withCsrfHeader } from '../http/csrf';
 import { CurrentUser } from './current-user.model';
 
@@ -28,30 +28,28 @@ export class AuthService {
 
     this.http
       .get<CurrentUser>('/api/me', { withCredentials: true })
-      .pipe(
-        tap((user) => this.currentUser.set(user)),
-        catchError(() => {
-          this.currentUser.set(null);
-          return of(null);
-        })
-      )
-      .subscribe();
+      .pipe(catchError(() => of(null)))
+      .subscribe((user) => this.currentUser.set(user));
   }
 
   login(): void {
     window.location.href = '/oauth2/authorization/google';
   }
 
+  /**
+   * The local session is dropped and the user is moved off any guarded page
+   * whether or not the server call succeeds — a failed logout must not leave
+   * the UI claiming they are still signed in.
+   */
   logout(): void {
-    this.http.post('/api/auth/logout', null, withCsrfHeader()).subscribe({
-      next: () => {
-        this.currentUser.set(null);
-        this.router.navigateByUrl('/french-press');
-      },
-      error: () => {
-        this.currentUser.set(null);
-        this.router.navigateByUrl('/french-press');
-      },
-    });
+    this.http
+      .post('/api/auth/logout', null, withCsrfHeader())
+      .pipe(catchError(() => EMPTY))
+      .subscribe({
+        complete: () => {
+          this.currentUser.set(null);
+          void this.router.navigateByUrl('/french-press');
+        },
+      });
   }
 }

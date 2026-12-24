@@ -1,4 +1,4 @@
-import { Directive, ElementRef, inject, Input, OnChanges, Renderer2 } from '@angular/core';
+import { Directive, effect, ElementRef, inject, input, Renderer2 } from '@angular/core';
 
 /**
  * Briefly pulses the host element whenever the bound value changes —
@@ -10,24 +10,29 @@ import { Directive, ElementRef, inject, Input, OnChanges, Renderer2 } from '@ang
  */
 @Directive({
   selector: '[appPulseOnChange]',
-  standalone: true,
 })
-export class PulseOnChangeDirective implements OnChanges {
+export class PulseOnChangeDirective {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly renderer = inject(Renderer2);
-  private hasRenderedOnce = false;
 
-  @Input('appPulseOnChange') value: unknown;
+  readonly value = input<unknown>(undefined, { alias: 'appPulseOnChange' });
 
-  ngOnChanges(): void {
-    if (!this.hasRenderedOnce) {
-      this.hasRenderedOnce = true;
-      return;
-    }
+  constructor() {
+    let hasRenderedOnce = false;
 
-    const el = this.elementRef.nativeElement;
-    this.renderer.removeClass(el, 'pulse-on-change');
-    void el.offsetWidth;
-    this.renderer.addClass(el, 'pulse-on-change');
+    effect(() => {
+      this.value();
+
+      if (!hasRenderedOnce) {
+        hasRenderedOnce = true;
+        return;
+      }
+
+      const el = this.elementRef.nativeElement;
+      this.renderer.removeClass(el, 'pulse-on-change');
+      // Force a reflow so re-adding the class restarts the animation.
+      void el.offsetWidth;
+      this.renderer.addClass(el, 'pulse-on-change');
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { requirePositiveInteger, SERVINGS_MESSAGE } from './guards';
 
 export type MatchaStyle = 'usucha' | 'koicha';
 
@@ -33,7 +34,7 @@ const MATCHA_PRESETS: Record<MatchaStyle, MatchaPreset> = {
 @Injectable({ providedIn: 'root' })
 export class MatchaCalculatorService {
   calculate(servings: number, style: MatchaStyle): MatchaCalculation {
-    const safeServings = this.toSafeServings(servings);
+    const safeServings = requirePositiveInteger(servings, SERVINGS_MESSAGE);
     const preset = MATCHA_PRESETS[style];
 
     return {
@@ -43,13 +44,5 @@ export class MatchaCalculatorService {
       waterMl: safeServings * preset.waterMlPerServing,
       tempGuidance: preset.tempGuidance,
     };
-  }
-
-  private toSafeServings(servings: number): number {
-    if (!Number.isFinite(servings) || servings <= 0 || !Number.isInteger(servings)) {
-      throw new Error('Servings must be a positive whole number.');
-    }
-
-    return servings;
   }
 }

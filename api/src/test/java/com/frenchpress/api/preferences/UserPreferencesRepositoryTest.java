@@ -20,13 +20,14 @@ class UserPreferencesRepositoryTest extends AbstractIntegrationTest {
     @Test
     void savesAndFindsByUserId() {
         User user = userRepository.save(new User("google", "prefs-repo-subject-1", "a@example.com", "Ada"));
-        userPreferencesRepository.save(new UserPreferences(user, DrinkType.ESPRESSO, Units.IMPERIAL));
+        userPreferencesRepository.save(new UserPreferences(user, DrinkType.ESPRESSO, Units.IMPERIAL, DrinkType.MATCHA));
 
         var found = userPreferencesRepository.findByUserId(user.getId());
 
         assertThat(found).isPresent();
         assertThat(found.get().getDefaultDrinkType()).isEqualTo(DrinkType.ESPRESSO);
         assertThat(found.get().getUnits()).isEqualTo(Units.IMPERIAL);
+        assertThat(found.get().getTheme()).isEqualTo(DrinkType.MATCHA);
     }
 
     @Test

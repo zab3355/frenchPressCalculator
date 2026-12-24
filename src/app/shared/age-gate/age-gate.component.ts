@@ -3,10 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   inject,
-  Output,
-  ViewChild,
+  output,
+  viewChild,
 } from '@angular/core';
 import { AgeGateService } from '../../core/age-gate/age-gate.service';
 
@@ -19,17 +18,16 @@ import { AgeGateService } from '../../core/age-gate/age-gate.service';
  */
 @Component({
   selector: 'app-age-gate',
-  standalone: true,
   templateUrl: './age-gate.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgeGateComponent implements AfterViewInit {
   readonly ageGate = inject(AgeGateService);
 
-  @Output() readonly confirmed = new EventEmitter<void>();
+  readonly confirmed = output<void>();
 
-  @ViewChild('confirmButton') private readonly confirmButtonRef?: ElementRef<HTMLElement>;
-  @ViewChild('deniedMessage') private readonly deniedMessageRef?: ElementRef<HTMLElement>;
+  private readonly confirmButton = viewChild<ElementRef<HTMLElement>>('confirmButton');
+  private readonly deniedMessage = viewChild<ElementRef<HTMLElement>>('deniedMessage');
 
   ngAfterViewInit(): void {
     this.focusCurrentState();
@@ -42,6 +40,7 @@ export class AgeGateComponent implements AfterViewInit {
 
   deny(): void {
     this.ageGate.deny();
+    // The denial message only exists after the status change re-renders the view.
     setTimeout(() => this.focusCurrentState());
   }
 
@@ -52,10 +51,13 @@ export class AgeGateComponent implements AfterViewInit {
   }
 
   private focusCurrentState(): void {
-    if (this.ageGate.status() === 'unverified') {
-      this.confirmButtonRef?.nativeElement.focus();
-    } else if (this.ageGate.status() === 'denied') {
-      this.deniedMessageRef?.nativeElement.focus();
+    switch (this.ageGate.status()) {
+      case 'unverified':
+        this.confirmButton()?.nativeElement.focus();
+        break;
+      case 'denied':
+        this.deniedMessage()?.nativeElement.focus();
+        break;
     }
   }
 }

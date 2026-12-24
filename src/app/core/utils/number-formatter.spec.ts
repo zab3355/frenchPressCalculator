@@ -1,4 +1,4 @@
-import { formatDecimal, formatMetricValue } from './number-formatter';
+import { formatDecimal } from './number-formatter';
 
 describe('number-formatter utility', () => {
   describe('formatDecimal', () => {
@@ -50,36 +50,10 @@ describe('number-formatter utility', () => {
       expect(formatDecimal(3.7, 0)).toBe('4');
       expect(formatDecimal(3.4, 0)).toBe('3');
     });
-  });
 
-  describe('formatMetricValue', () => {
-    it('delegates to formatDecimal with default 2 decimals', () => {
-      expect(formatMetricValue(45.6789)).toBe('45.68');
-    });
-
-    it('handles custom decimal places', () => {
-      expect(formatMetricValue(45.6789, 3)).toBe('45.679');
-    });
-
-    it('returns 0.00 for null values', () => {
-      expect(formatMetricValue(null)).toBe('0.00');
-    });
-
-    it('returns 0.00 for undefined values', () => {
-      expect(formatMetricValue(undefined)).toBe('0.00');
-    });
-
-    it('returns 0.00 for NaN', () => {
-      expect(formatMetricValue(NaN)).toBe('0.00');
-    });
-
-    it('formats metric values (cups, liters, grams) correctly', () => {
-      // Test cups
-      expect(formatMetricValue(3)).toBe('3.00');
-      // Test liters
-      expect(formatMetricValue(0.71)).toBe('0.71');
-      // Test grams
-      expect(formatMetricValue(45)).toBe('45.00');
+    it('honours the decimal count for the zero fallback', () => {
+      expect(formatDecimal(null, 0)).toBe('0');
+      expect(formatDecimal(NaN, 3)).toBe('0.000');
     });
   });
 });

@@ -2,8 +2,10 @@ package com.frenchpress.api.event;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.frenchpress.api.common.WireValue;
+import com.frenchpress.api.common.WireValues;
 
-public enum DrinkType {
+public enum DrinkType implements WireValue {
     FRENCH_PRESS("french-press"),
     ESPRESSO("espresso"),
     MATCHA("matcha"),
@@ -15,6 +17,7 @@ public enum DrinkType {
         this.wireValue = wireValue;
     }
 
+    @Override
     @JsonValue
     public String getWireValue() {
         return wireValue;
@@ -22,11 +25,6 @@ public enum DrinkType {
 
     @JsonCreator
     public static DrinkType fromWireValue(String value) {
-        for (DrinkType type : values()) {
-            if (type.wireValue.equals(value)) {
-                return type;
-            }
-        }
-        throw new IllegalArgumentException("Unknown drinkType: " + value);
+        return WireValues.parse(DrinkType.class, value, "drinkType");
     }
 }

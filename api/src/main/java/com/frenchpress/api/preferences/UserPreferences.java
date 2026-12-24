@@ -2,7 +2,17 @@ package com.frenchpress.api.preferences;
 
 import com.frenchpress.api.event.DrinkType;
 import com.frenchpress.api.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -23,6 +33,9 @@ public class UserPreferences {
     @Column(nullable = false, length = 16)
     private Units units;
 
+    @Column(nullable = false, length = 32)
+    private DrinkType theme;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -32,10 +45,11 @@ public class UserPreferences {
     protected UserPreferences() {
     }
 
-    public UserPreferences(User user, DrinkType defaultDrinkType, Units units) {
+    public UserPreferences(User user, DrinkType defaultDrinkType, Units units, DrinkType theme) {
         this.user = user;
         this.defaultDrinkType = defaultDrinkType;
         this.units = units;
+        this.theme = theme;
     }
 
     @PrePersist
@@ -66,6 +80,10 @@ public class UserPreferences {
         return units;
     }
 
+    public DrinkType getTheme() {
+        return theme;
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
@@ -80,5 +98,9 @@ public class UserPreferences {
 
     public void setUnits(Units units) {
         this.units = units;
+    }
+
+    public void setTheme(DrinkType theme) {
+        this.theme = theme;
     }
 }

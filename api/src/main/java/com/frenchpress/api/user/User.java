@@ -1,6 +1,13 @@
 package com.frenchpress.api.user;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -23,6 +30,12 @@ public class User {
     @Column(name = "display_name")
     private String displayName;
 
+    @Column(name = "first_name")
+    private String firstName;
+
+    @Column(name = "last_name")
+    private String lastName;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -30,10 +43,17 @@ public class User {
     }
 
     public User(String oidcProvider, String oidcSubject, String email, String displayName) {
+        this(oidcProvider, oidcSubject, email, displayName, null, null);
+    }
+
+    public User(String oidcProvider, String oidcSubject, String email, String displayName,
+                String firstName, String lastName) {
         this.oidcProvider = oidcProvider;
         this.oidcSubject = oidcSubject;
         this.email = email;
         this.displayName = displayName;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
 
     @PrePersist
@@ -61,6 +81,14 @@ public class User {
         return displayName;
     }
 
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
@@ -71,5 +99,13 @@ public class User {
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 }

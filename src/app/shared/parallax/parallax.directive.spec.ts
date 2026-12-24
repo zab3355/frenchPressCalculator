@@ -12,7 +12,6 @@ function mockMatchMedia(reducedMotion: boolean) {
 }
 
 @Component({
-  standalone: true,
   imports: [ParallaxDirective],
   template: `<div [appParallax]="0.2"></div>`,
 })

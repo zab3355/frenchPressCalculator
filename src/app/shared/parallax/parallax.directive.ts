@@ -3,7 +3,7 @@ import {
   Directive,
   ElementRef,
   inject,
-  Input,
+  input,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
@@ -19,14 +19,13 @@ import {
  */
 @Directive({
   selector: '[appParallax]',
-  standalone: true,
 })
 export class ParallaxDirective implements OnInit, OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly renderer = inject(Renderer2);
   private readonly platformId = inject(PLATFORM_ID);
 
-  @Input('appParallax') speed = 0.15;
+  readonly speed = input(0.15, { alias: 'appParallax' });
 
   private ticking = false;
   private enabled = false;
@@ -38,7 +37,7 @@ export class ParallaxDirective implements OnInit, OnDestroy {
 
     this.ticking = true;
     requestAnimationFrame(() => {
-      const offset = Math.round(window.scrollY * this.speed);
+      const offset = Math.round(window.scrollY * this.speed());
       this.renderer.setStyle(this.elementRef.nativeElement, 'translate', `0 ${offset}px`);
       this.ticking = false;
     });

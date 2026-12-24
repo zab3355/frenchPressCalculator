@@ -1,12 +1,13 @@
-import { Component, computed, inject, OnInit, Signal, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl,
-  FormControl,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AgeGateService } from '../../core/age-gate/age-gate.service';
 import { CocktailScalingService } from '../../core/calculator/cocktail-scaling.service';
 import {
@@ -14,26 +15,26 @@ import {
   CocktailIngredient,
   CocktailRecipe,
 } from '../../core/data/cocktails.data';
+import { controlValue } from '../../core/forms/control-value';
+import { validatedControl } from '../../core/forms/validated-control';
+import { integerValidator } from '../../core/forms/validators';
 import { EventTrackingService } from '../../core/services/event-tracking.service';
-import { ValidationMessageService } from '../../core/services/validation-message.service';
+import { clamp } from '../../core/utils/clamp';
 import { formatDecimal } from '../../core/utils/number-formatter';
 import { AgeGateComponent } from '../../shared/age-gate/age-gate.component';
 import { PulseOnChangeDirective } from '../../shared/pulse-on-change/pulse-on-change.directive';
 import { ScrollRevealDirective } from '../../shared/scroll-reveal/scroll-reveal.directive';
 
-function integerValidator(control: AbstractControl): ValidationErrors | null {
-  return control.value === null || Number.isInteger(control.value) ? null : { integer: true };
-}
+const INITIAL_SERVINGS = 1;
 
 @Component({
   selector: 'app-cocktails',
-  standalone: true,
   imports: [ReactiveFormsModule, ScrollRevealDirective, AgeGateComponent, PulseOnChangeDirective],
   templateUrl: './cocktails.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CocktailsComponent implements OnInit {
   private readonly scalingService = inject(CocktailScalingService);
-  private readonly validationService = inject(ValidationMessageService);
   private readonly eventTracking = inject(EventTrackingService);
   readonly ageGate = inject(AgeGateService);
 
@@ -42,7 +43,7 @@ export class CocktailsComponent implements OnInit {
   readonly maxServings = 12;
 
   readonly recipeInput = new FormControl<string>(this.recipes[0].id, { nonNullable: true });
-  readonly servingsInput = new FormControl<number | null>(1, {
+  readonly servingsInput = new FormControl<number | null>(INITIAL_SERVINGS, {
     validators: [
       Validators.required,
       Validators.min(this.minServings),
@@ -51,56 +52,34 @@ export class CocktailsComponent implements OnInit {
     ],
   });
 
-  readonly hasInteracted = signal(false);
+  private readonly recipeValue = controlValue(this.recipeInput);
+  private readonly servings = validatedControl(this.servingsInput, {
+    requiredMessage: 'Add how many servings you want to make.',
+    minMessage: `Make at least ${this.minServings} serving.`,
+    maxMessage: `This calculator supports up to ${this.maxServings} servings.`,
+    invalidMessage: 'Enter a whole number of servings.',
+  });
+
+  readonly hasInteracted = this.servings.interacted;
+  readonly shouldShowErrors = this.servings.showErrors;
+  readonly validationMessage = this.servings.message;
+
   readonly scaledIngredients = signal<CocktailIngredient[] | null>(
-    this.scalingService.scale(this.recipes[0], 1)
+    this.scalingService.scale(this.recipes[0], INITIAL_SERVINGS)
   );
 
-  /**
-   * FormControl.value/.errors/.invalid/.dirty are plain properties, not
-   * signals — reading them inside computed() registers no dependency, so a
-   * computed that only reads those would compute once and cache forever.
-   * These bridge each control's synchronous (validators are all sync here)
-   * value/validity into the signal graph so computeds below actually
-   * recompute when the user changes the control.
-   */
-  private readonly recipeInputValue: Signal<string>;
-  private readonly servingsInputChanges: Signal<number | null>;
-
   readonly selectedRecipe = computed<CocktailRecipe>(() => {
-    const recipe = this.recipes.find((r) => r.id === this.recipeInputValue());
-    return recipe ?? this.recipes[0];
+    const id = this.recipeValue();
+    return this.recipes.find((recipe) => recipe.id === id) ?? this.recipes[0];
   });
 
   readonly fillPercent = computed(() => {
-    this.servingsInputChanges();
-    const servings = this.scaledIngredients() ? (this.servingsInput.value ?? 1) : 1;
-    return Math.max(30, Math.min(85, (servings / this.maxServings) * 85));
-  });
-
-  readonly validationMessage = computed(() => {
-    this.servingsInputChanges();
-
-    if (!this.shouldShowErrors()) {
-      return '';
-    }
-
-    return this.validationService.getValidationMessage(this.servingsInput.errors, {
-      requiredMessage: 'Add how many servings you want to make.',
-      minMessage: `Make at least ${this.minServings} serving.`,
-      maxMessage: `This calculator supports up to ${this.maxServings} servings.`,
-      invalidMessage: 'Enter a whole number of servings.',
-    });
+    const servings = this.scaledIngredients() ? (this.servings.value() ?? 1) : 1;
+    return clamp((servings / this.maxServings) * 85, 30, 85);
   });
 
   constructor() {
-    this.recipeInputValue = toSignal(this.recipeInput.valueChanges, {
-      initialValue: this.recipeInput.value,
-    });
-    this.servingsInputChanges = toSignal(this.servingsInput.valueChanges, {
-      initialValue: this.servingsInput.value,
-    });
-    this.recipeInput.valueChanges.subscribe(() => this.tryCalculate());
+    this.recipeInput.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.tryCalculate());
   }
 
   ngOnInit(): void {
@@ -108,19 +87,15 @@ export class CocktailsComponent implements OnInit {
   }
 
   onSubmit(): void {
-    this.hasInteracted.set(true);
+    this.servings.markInteracted();
     this.tryCalculate();
     this.eventTracking.record('cocktails', 'CALCULATE');
   }
 
   setQuickServings(servings: number): void {
     this.servingsInput.setValue(servings);
-    this.hasInteracted.set(true);
+    this.servings.markInteracted();
     this.tryCalculate();
-  }
-
-  shouldShowErrors(): boolean {
-    return this.servingsInput.invalid && (this.servingsInput.dirty || this.hasInteracted());
   }
 
   formatAmount(amount: number): string {

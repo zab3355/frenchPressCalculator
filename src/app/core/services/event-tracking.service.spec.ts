@@ -33,7 +33,13 @@ describe('EventTrackingService', () => {
 
   it('posts drinkType and eventType with a CSRF header when a user is logged in', () => {
     document.cookie = 'XSRF-TOKEN=test-token';
-    authService.currentUser.set({ id: 1, email: 'a@example.com', displayName: 'Ada' });
+    authService.currentUser.set({
+      id: 1,
+      email: 'a@example.com',
+      displayName: 'Ada',
+      firstName: 'Ada',
+      lastName: null,
+    });
 
     service.record('espresso', 'CALCULATE');
 
@@ -45,7 +51,13 @@ describe('EventTrackingService', () => {
   });
 
   it('swallows errors from the tracking call without throwing', () => {
-    authService.currentUser.set({ id: 1, email: 'a@example.com', displayName: 'Ada' });
+    authService.currentUser.set({
+      id: 1,
+      email: 'a@example.com',
+      displayName: 'Ada',
+      firstName: 'Ada',
+      lastName: null,
+    });
 
     expect(() => {
       service.record('matcha', 'VIEW');

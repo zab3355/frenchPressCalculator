@@ -6,6 +6,7 @@ describe('IconComponent', () => {
     github: '/icons/github.svg',
     linkedin: '/icons/linkedin.svg',
     portfolio: '/icons/language.svg',
+    home: '/icons/home.svg',
   };
 
   it('should create the component', () => {

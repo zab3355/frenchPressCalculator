@@ -1,8 +1,8 @@
 package com.frenchpress.api.preferences;
 
-import com.frenchpress.api.auth.CurrentUserResolver;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import com.frenchpress.api.auth.CurrentUser;
+import com.frenchpress.api.user.User;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,23 +14,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class PreferencesController {
 
     private final PreferencesService preferencesService;
-    private final CurrentUserResolver currentUserResolver;
 
-    public PreferencesController(PreferencesService preferencesService, CurrentUserResolver currentUserResolver) {
+    public PreferencesController(PreferencesService preferencesService) {
         this.preferencesService = preferencesService;
-        this.currentUserResolver = currentUserResolver;
     }
 
     @GetMapping
-    public PreferencesResponse get(@AuthenticationPrincipal OAuth2User principal) {
-        var user = currentUserResolver.resolve(principal);
+    public PreferencesResponse get(@CurrentUser User user) {
         return preferencesService.get(user);
     }
 
     @PatchMapping
-    public PreferencesResponse update(@AuthenticationPrincipal OAuth2User principal,
-                                       @RequestBody UpdatePreferencesRequest request) {
-        var user = currentUserResolver.resolve(principal);
+    public PreferencesResponse update(@CurrentUser User user,
+                                      @Valid @RequestBody UpdatePreferencesRequest request) {
         return preferencesService.update(user, request);
     }
 }

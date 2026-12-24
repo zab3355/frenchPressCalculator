@@ -47,4 +47,13 @@ class FlywayDevSeedConfigTest {
         assertThat(seeded).isPresent();
         assertThat(seeded.get().getEmail()).isEqualTo("ada@example.com");
     }
+
+    @Test
+    void seedsNamePartsSoTheGreetingIsExercisedInDev() {
+        var seeded = userRepository.findByOidcProviderAndOidcSubject("google", "dev-subject-1");
+
+        assertThat(seeded).isPresent();
+        assertThat(seeded.get().getFirstName()).isEqualTo("Ada");
+        assertThat(seeded.get().getLastName()).isEqualTo("Lovelace");
+    }
 }

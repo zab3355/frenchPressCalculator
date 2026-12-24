@@ -2,10 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, EMPTY } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { DrinkType, EventType } from '../domain/drink';
 import { withCsrfHeader } from '../http/csrf';
-
-export type TrackedDrinkType = 'french-press' | 'espresso' | 'matcha' | 'cocktails';
-export type TrackedEventType = 'VIEW' | 'CALCULATE';
 
 /**
  * Fire-and-forget: anonymous use of the calculators must never be affected
@@ -17,7 +15,7 @@ export class EventTrackingService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
 
-  record(drinkType: TrackedDrinkType, eventType: TrackedEventType): void {
+  record(drinkType: DrinkType, eventType: EventType): void {
     if (!this.authService.currentUser()) {
       return;
     }

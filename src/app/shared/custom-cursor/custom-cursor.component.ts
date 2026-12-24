@@ -7,8 +7,11 @@ import {
   OnDestroy,
   OnInit,
   PLATFORM_ID,
-  ViewChild,
+  signal,
+  viewChild,
 } from '@angular/core';
+
+const INTERACTIVE_SELECTOR = 'a, button, input, select, [role="tab"]';
 
 /**
  * Themed arrow cursor that follows the pointer and grows slightly over
@@ -18,9 +21,8 @@ import {
  */
 @Component({
   selector: 'app-custom-cursor',
-  standalone: true,
   template: `
-    @if (enabled) {
+    @if (enabled()) {
       <svg #arrow class="custom-cursor-arrow" viewBox="0 0 20 20" aria-hidden="true">
         <path d="M1 1 L1 14.7 L5.1 11.4 L7.8 17.7 L10.4 16.5 L7.7 10.4 L13.2 10.4 Z" />
       </svg>
@@ -31,12 +33,12 @@ import {
 export class CustomCursorComponent implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
 
-  @ViewChild('arrow') private readonly arrowRef?: ElementRef<SVGElement>;
+  private readonly arrow = viewChild<ElementRef<SVGElement>>('arrow');
 
-  enabled = false;
+  readonly enabled = signal(false);
 
   private readonly onMouseMove = (event: MouseEvent): void => {
-    const el = this.arrowRef?.nativeElement;
+    const el = this.arrow()?.nativeElement;
     if (!el) {
       return;
     }
@@ -44,7 +46,7 @@ export class CustomCursorComponent implements OnInit, OnDestroy {
     el.style.setProperty('translate', `${event.clientX}px ${event.clientY}px`);
 
     const target = event.target as HTMLElement | null;
-    const interactive = !!target?.closest?.('a, button, input, select, [role="tab"]');
+    const interactive = !!target?.closest?.(INTERACTIVE_SELECTOR);
     el.classList.toggle('custom-cursor-arrow--active', interactive);
   };
 
@@ -53,18 +55,19 @@ export class CustomCursorComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.enabled =
+    this.enabled.set(
       window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
 
-    if (this.enabled) {
+    if (this.enabled()) {
       document.body.classList.add('custom-cursor-active');
       window.addEventListener('mousemove', this.onMouseMove, { passive: true });
     }
   }
 
   ngOnDestroy(): void {
-    if (isPlatformBrowser(this.platformId) && this.enabled) {
+    if (isPlatformBrowser(this.platformId) && this.enabled()) {
       window.removeEventListener('mousemove', this.onMouseMove);
       document.body.classList.remove('custom-cursor-active');
     }

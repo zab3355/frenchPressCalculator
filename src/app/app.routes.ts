@@ -2,7 +2,13 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'french-press', pathMatch: 'full' },
+  {
+    // Resolves to the dashboard or the calculator depending on who is signed in;
+    // see HomeComponent for why this is a component and not a redirect.
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
+  },
   {
     path: 'french-press',
     loadComponent: () =>

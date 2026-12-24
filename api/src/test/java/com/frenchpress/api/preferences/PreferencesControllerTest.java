@@ -32,7 +32,8 @@ class PreferencesControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/preferences").with(OAuth2TestSupport.googleUser("prefs-sub-1")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.defaultDrinkType").value("french-press"))
-            .andExpect(jsonPath("$.units").value("metric"));
+            .andExpect(jsonPath("$.units").value("metric"))
+            .andExpect(jsonPath("$.theme").value("french-press"));
     }
 
     @Test
@@ -57,6 +58,36 @@ class PreferencesControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/preferences").with(OAuth2TestSupport.googleUser("prefs-sub-2")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.units").value("imperial"));
+    }
+
+    @Test
+    void patchPersistsTheThemePreference() throws Exception {
+        userRepository.save(new User("google", "prefs-sub-3", "c@example.com", "Charlie"));
+
+        mockMvc.perform(patch("/api/preferences")
+                .with(OAuth2TestSupport.googleUser("prefs-sub-3"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(APPLICATION_JSON)
+                .content("{\"theme\":\"matcha\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.theme").value("matcha"));
+
+        mockMvc.perform(get("/api/preferences").with(OAuth2TestSupport.googleUser("prefs-sub-3")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.theme").value("matcha"))
+            .andExpect(jsonPath("$.units").value("metric"));
+    }
+
+    @Test
+    void patchRejectsAnUnknownThemeValue() throws Exception {
+        userRepository.save(new User("google", "prefs-sub-4", "d@example.com", "Dora"));
+
+        mockMvc.perform(patch("/api/preferences")
+                .with(OAuth2TestSupport.googleUser("prefs-sub-4"))
+                .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType(APPLICATION_JSON)
+                .content("{\"theme\":\"neon\"}"))
+            .andExpect(status().isBadRequest());
     }
 
     @Test

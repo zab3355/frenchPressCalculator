@@ -17,7 +17,6 @@ import {
  */
 @Directive({
   selector: '[appScrollReveal]',
-  standalone: true,
 })
 export class ScrollRevealDirective implements OnInit, OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
